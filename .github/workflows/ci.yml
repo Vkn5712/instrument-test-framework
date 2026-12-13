@@ -30,6 +30,11 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         python: ["3.11", "3.13"]
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        # PowerShell (the Windows default) does not stop at a failing command, so a failed
+        # pytest followed by a passing `coverage report` left the step green. Bash stops.
+        shell: bash
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

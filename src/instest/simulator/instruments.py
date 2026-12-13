@@ -210,16 +210,19 @@ class SimulatedSpectrumAnalyzer(SimulatedInstrument):
     def _start_sweep(self, cmd: Command) -> None:
         """A sweep takes time. Its result only becomes the trace once it is finished."""
         self._pending = self._measure()
-        self._sweep_done_at = time.monotonic() + self.SWEEP_TIME_S * self.average_count
+        self._sweep_done_at = time.perf_counter() + self.SWEEP_TIME_S * self.average_count
 
     def wait_until_idle(self) -> None:
-        remaining = self._sweep_done_at - time.monotonic()
+        remaining = self._sweep_done_at - time.perf_counter()
         if remaining > 0:
             time.sleep(remaining)
-        self._complete_sweep_if_done()
+        # *OPC? / *WAI only return once the sweep has finished, so the result is now the trace.
+        # Not re-checking the clock here: on coarse clocks (Windows, Python < 3.13) it can lag the sleep.
+        if self._pending is not None:
+            self._trace, self._pending = self._pending, None
 
     def _complete_sweep_if_done(self) -> None:
-        if self._pending is not None and time.monotonic() >= self._sweep_done_at:
+        if self._pending is not None and time.perf_counter() >= self._sweep_done_at:
             self._trace, self._pending = self._pending, None
 
     def _peak_search(self, cmd: Command) -> None:
