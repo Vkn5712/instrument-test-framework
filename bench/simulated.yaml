@@ -1,0 +1,28 @@
+# Bench: simulated generator -> 1 m coax cable -> simulated spectrum analyzer.
+# Delete the `simulator` block and fill in real VISA addresses to run the same tests on hardware.
+name: Simulated RF bench
+
+simulator:
+  fault: none            # none | level-drift | freq-offset | output-stuck
+
+instruments:
+  # Ignored while `simulator` is set: the simulator picks free ports itself.
+  generator: TCPIP0::192.168.1.20::5025::SOCKET
+  analyzer: TCPIP0::192.168.1.21::5025::SOCKET
+
+visa_backend: "@py"      # pure-Python VISA; use "" for an installed NI/R&S/Keysight VISA library
+timeout_ms: 5000
+
+# Cable calibration: loss between generator output and analyzer input, measured once per cable.
+# Results are corrected with this table (linear interpolation between points).
+path_loss_db:
+  9.0e+3: 0.50
+  1.0e+7: 0.54
+  1.0e+8: 0.61
+  5.0e+8: 0.75
+  1.0e+9: 0.85
+  2.0e+9: 0.99
+  3.0e+9: 1.11
+  4.0e+9: 1.20
+  5.0e+9: 1.28
+  6.0e+9: 1.36

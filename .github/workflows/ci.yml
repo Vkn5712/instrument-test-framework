@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: Ruff (lint + format)
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: mypy (strict)
+        run: mypy
+
+  test:
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -e ".[dev]"
+
+      - name: Unit + bench tests
+        run: |
+          coverage run -m pytest
+          coverage report --fail-under=90
+
+      # Quality gate: every measurement in limits AND every test point in the plan present.
+      - name: Quality gate
+        run: instest-gate reports/protocol.json testplans/rf_verification.yaml
+
+      - name: Upload test protocol
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-protocol-${{ matrix.os }}-py${{ matrix.python }}
+          path: reports/
+
+  fault-detection:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      # Inject each simulated hardware fault and check the suite catches it, without false alarms.
+      - run: python tools/check_fault_detection.py
+
+  robot:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: robot --outputdir reports/robot robot/
+      - name: Upload Robot Framework log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: robot-log
+          path: reports/robot/

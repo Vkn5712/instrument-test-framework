@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "instest"
+version = "0.1.0"
+description = "pytest + Robot Framework test automation for SCPI test & measurement instruments, with a simulated RF bench"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pyvisa>=1.16",
+    "pyvisa-py>=0.8",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0",
+    "pytest-cov>=7.0",
+    "pyvisa-sim>=0.7",
+    "robotframework>=7.3",
+    "ruff>=0.15",
+    "mypy>=1.18",
+    "types-PyYAML",
+]
+
+[project.scripts]
+instest-sim = "instest.simulator.server:main"
+instest-gate = "instest.gate:main"
+
+[project.entry-points.pytest11]
+instest = "instest.pytest_plugin"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "bench: needs the RF bench (simulated or real instruments)",
+]
+
+[tool.coverage.run]
+source = ["instest"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "PT", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+files = ["src"]

@@ -1,0 +1,35 @@
+# Test plan: settings and limits for verifying a signal generator's RF output.
+# Changing a limit or adding a test point is a change to this file, reviewed like code.
+document: TP-RF-001
+title: Signal generator RF output verification
+revision: B
+
+limits:
+  level_accuracy_db: 0.5          # |measured - set| after cable correction
+  frequency_accuracy_ppm: 1.0     # on top of the analyzer's trace resolution
+  level_linearity_db: 0.3         # level step error relative to the reference level
+  output_off_max_dbm: -70         # leakage with RF output switched off
+  repeatability_std_db: 0.05      # standard deviation of repeated readings
+
+analyzer:
+  span_hz: 100e3                  # 1001 points -> 100 Hz resolution
+  average_count: 4
+
+level_accuracy:
+  frequencies_hz: [10e6, 1e9, 2.4e9, 3.5e9, 5.8e9]
+  levels_dbm: [-40, -10, 0, 10]
+
+frequency_accuracy:
+  frequencies_hz: [10e6, 100e6, 1e9, 3e9, 6e9]
+  level_dbm: -10
+
+linearity:
+  frequency_hz: 1e9
+  reference_dbm: -10
+  levels_dbm: [-50, -40, -30, -20, -10, 0, 10]
+
+repeatability:
+  frequency_hz: 1e9
+  level_dbm: 0
+  readings: 10
+  average_count: 16

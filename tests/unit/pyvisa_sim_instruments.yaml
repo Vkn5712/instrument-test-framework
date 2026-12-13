@@ -1,0 +1,117 @@
+# pyvisa-sim definitions: lets the driver unit tests run without any instrument or network.
+spec: "1.1"
+devices:
+  generator:
+    eom:
+      TCPIP SOCKET:
+        q: "\n"
+        r: "\n"
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: '0,"No error"'
+          command_error: '-222,"Data out of range"'
+    dialogues:
+      - q: "*IDN?"
+        r: "SIMULATED,SG-6000,100245,2.4.1"
+      - q: "*RST"
+      - q: "*CLS"
+      - q: "*OPC?"
+        r: "1"
+    properties:
+      frequency:
+        default: 1.0e+9
+        getter:
+          q: "FREQ?"
+          r: "{:+.11E}"
+        setter:
+          q: "FREQ {:.0f}"
+        specs:
+          min: 9.0e+3
+          max: 6.0e+9
+          type: float
+      level:
+        default: -30.0
+        getter:
+          q: "POW?"
+          r: "{:+.11E}"
+        setter:
+          q: "POW {:.2f}"
+        specs:
+          min: -120
+          max: 18
+          type: float
+      output:
+        default: 0
+        getter:
+          q: "OUTP?"
+          r: "{:d}"
+        setter:
+          q: "OUTP {:d}"
+        specs:
+          valid: [0, 1]
+          type: int
+
+  analyzer:
+    eom:
+      TCPIP SOCKET:
+        q: "\n"
+        r: "\n"
+    error:
+      error_queue:
+        - q: "SYST:ERR?"
+          default: '0,"No error"'
+          command_error: '-222,"Data out of range"'
+    dialogues:
+      - q: "*IDN?"
+        r: "SIMULATED,SA-7000,200117,3.1.0"
+      - q: "*RST"
+      - q: "*CLS"
+      - q: "*OPC?"
+        r: "1"
+      - q: "INIT"
+      - q: "CALC:MARK1:MAX"
+      - q: "CALC:MARK1:X?"
+        r: "+2.40000000000E+09"
+      - q: "CALC:MARK1:Y?"
+        r: "-11.020"
+    properties:
+      center:
+        default: 1.0e+9
+        getter:
+          q: "FREQ:CENT?"
+          r: "{:+.11E}"
+        setter:
+          q: "FREQ:CENT {:.0f}"
+        specs:
+          min: 0
+          max: 7.0e+9
+          type: float
+      span:
+        default: 1.0e+6
+        getter:
+          q: "FREQ:SPAN?"
+          r: "{:+.11E}"
+        setter:
+          q: "FREQ:SPAN {:.0f}"
+        specs:
+          min: 10
+          max: 7.0e+9
+          type: float
+      average_count:
+        default: 1
+        getter:
+          q: "AVER:COUN?"
+          r: "{:d}"
+        setter:
+          q: "AVER:COUN {:d}"
+        specs:
+          min: 1
+          max: 1024
+          type: int
+
+resources:
+  TCPIP0::sg.sim::5025::SOCKET:
+    device: generator
+  TCPIP0::sa.sim::5025::SOCKET:
+    device: analyzer
